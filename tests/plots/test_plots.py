@@ -1,11 +1,12 @@
 """
-Tests of the plots (cleaning, beats, costs) on small synthetic data, rendered without LaTeX.
+Tests of the plots (cleaning, beats, costs, classification) on small synthetic data, rendered without LaTeX.
 """
 
 import numpy as np
 import pandas as pd
 
 from ddtw_ml.plots.beats import PlotBeatMetrics
+from ddtw_ml.plots.classification import CollectClassificationFigures
 from ddtw_ml.plots.cleaning import PlotCleaningSteps
 from ddtw_ml.plots.costs import PlotCostsPerWindow
 
@@ -50,3 +51,19 @@ def test_plot_costs_per_window(config, make_ctx, no_latex, settings):
     costs.to_csv(directory / "V1_BAS_PP_F_M_PP_DTW.csv", sep=";", index=False)
     PlotCostsPerWindow(make_ctx("costs", "plot")).run()
     assert (config.plot_dir("costs") / "td-method" / "BAS" / "V1_BAS_PP_F_M_PP_DTW.pdf").is_file()
+
+
+def test_collect_classification_figures(config, make_ctx):
+    cv = config.stage_dir("cv_results")
+    for method, pair, model, validation in [("d-method", "ABP_RR-CBFV_RR", "CatBoost", "LOSO"),
+                                            ("td-method", "ABP_SPO-CBFV_SPO", "SVM-RBF", "RepeatedSGKF")]:
+        directory = cv / method / pair / model / validation
+        directory.mkdir(parents=True)
+        (directory / "figure.pdf").write_bytes(f"%PDF {model}".encode())
+        (directory / "metrics.json").write_text("{}")
+    CollectClassificationFigures(make_ctx("classification", "plot")).run()
+    out = config.plot_dir("classification")
+    # one directory, the configuration in the name; only the figures
+    assert sorted(p.name for p in out.iterdir()) == ["d-method_ABP_RR-CBFV_RR_CatBoost_LOSO.pdf",
+                                                     "td-method_ABP_SPO-CBFV_SPO_SVM-RBF_RepeatedSGKF.pdf"]
+    assert (out / "d-method_ABP_RR-CBFV_RR_CatBoost_LOSO.pdf").read_bytes() == b"%PDF CatBoost"

@@ -54,7 +54,7 @@ class Visualizer:
         "iqr": "Interquartile range",
         "coef_of_variation": "Coefficient of variation",
         "skewness": "Skewness",
-        "kurtosis": "Excess kurtosis",
+        "kurtosis": "Kurtosis",
         "trend": "Trend (slope)",
         "mean_abs_diff": "Mean absolute successive difference",
         "autocorr_1": "Lag-1 autocorrelation",
@@ -74,13 +74,13 @@ class Visualizer:
     @staticmethod
     def get_signal_label(name: str) -> str:
         """
-        Method to get the label of a signal metric with the metric as a subscript, e.g. "ABP_SPO" -> ABP with the
-        subscript SPO.
+        Method to get the label of a signal metric with the metric as a subscript, in math mode without the dollars,
+        e.g. "ABP_SPO" -> \text{ABP}_\text{SPO}.
         :param name: signal and metric joined by "_" (e.g. ABP_SPO).
         :return: label.
         """
         signal, _, metric = name.partition("_")
-        return f"{tex(signal)}$_{{\\mathrm{{{tex(metric)}}}}}$" if metric else tex(signal)
+        return rf"\text{{{tex(signal)}}}" + (rf"_\text{{{tex(metric)}}}" if metric else "")
 
     @staticmethod
     def get_title(info: dict[str, Any]) -> str:
@@ -90,7 +90,7 @@ class Visualizer:
         :param info: description of the classifier (method, metric, model, validation).
         :return: title.
         """
-        pair = r" $\times$ ".join(Visualizer.get_signal_label(part) for part in str(info["metric"]).split("-"))
+        pair = "$" + r" \times ".join(Visualizer.get_signal_label(part) for part in str(info["metric"]).split("-")) + "$"
         return (f"Classification performance: {pair} | {tex(info['method'])} | {tex(info['model'])} | "
                 f"{tex(info['validation'])}")
 

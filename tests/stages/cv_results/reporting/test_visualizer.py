@@ -16,7 +16,7 @@ pytestmark = pytest.mark.usefixtures("no_latex")
 
 def test_title(info):
     assert (Visualizer.get_title(info)
-            == r"Classification performance: ABP$_{\mathrm{RR}}$ $\times$ CBFV$_{\mathrm{RR}}$ | d-method | LogReg | LOSO")
+            == r"Classification performance: $\text{ABP}_\text{RR} \times \text{CBFV}_\text{RR}$ | d-method | LogReg | LOSO")
 
 
 def test_roc_curves(loso_result):

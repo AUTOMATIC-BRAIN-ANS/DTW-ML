@@ -13,5 +13,5 @@ def use_latex():
     plt.rc('text', usetex=True)
     plt.rc('font', family='serif')
     plt.rcParams.update({
-        'text.latex.preamble': r'\usepackage[utf8]{inputenc} \usepackage[T1]{fontenc}'
+        'text.latex.preamble': r'\usepackage[utf8]{inputenc} \usepackage[T1]{fontenc} \usepackage{amsmath}'
     })

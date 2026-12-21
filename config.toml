@@ -123,14 +123,19 @@ input = ["mean_costs"]
 class = "ddtw_ml.stages.anova.CompareConditions"
 
 [stages.tables]
-description = "Medians and IQRs of the beat-to-beat metrics and the mean EtCO2 for the LaTeX tables and the RM-ANOVA of the metrics"
+description = "Medians and IQRs of the beat-to-beat metrics and the ABP and CBFV signals and the mean EtCO2 for the LaTeX tables and the RM-ANOVA of the metrics"
 input = ["paired", "filtered", "aligned"]
 class = "ddtw_ml.stages.tables.TabulateMedians"
 
 [stages.metric_anova]
-description = "RM-ANOVA and Bonferroni post-hoc of the medians of the metrics between the conditions: {metric}.csv"
+description = "RM-ANOVA and Bonferroni post-hoc of the medians of the metrics and signals and the mean EtCO2 between the conditions: {variable}_{anova,posthoc}.csv"
 input = ["tables"]
 class = "ddtw_ml.stages.metric_anova.CompareMetricMedians"
+
+[stages.results]
+description = "Tables of the paper: statistics/{signal,costs}_medians.{csv,tex} (medians, IQR, RM-ANOVA, post-hoc), classification/{scores,feature_importance}/{model}.csv (+ _values.csv)"
+input = ["tables", "metric_anova", "mean_costs", "anova", "cv_results"]
+class = "ddtw_ml.stages.results.CollectResults"
 
 [stages.features]
 description = "Feature matrices built from the sliding-window DTW costs: {method}/{pair}.csv"
@@ -164,3 +169,8 @@ class = "ddtw_ml.plots.beats.PlotBeatMetrics"
 description = "DTW cost per sliding window: {method}/{condition}/{file}.pdf"
 input = ["costs"]
 class = "ddtw_ml.plots.costs.PlotCostsPerWindow"
+
+[plots.classification]
+description = "Figures of the classifiers (confusion matrix, ROC curves, feature importance) in one directory: {method}_{pair}_{model}_{validation}.pdf"
+input = ["cv_results"]
+class = "ddtw_ml.plots.classification.CollectClassificationFigures"

@@ -106,6 +106,9 @@ enabled = true
 # the paired post-hoc t-tests are made if the RM-ANOVA p-value is below this level
 alpha = 0.05
 
+[stages.results]
+enabled = true
+
 [stages.features]
 enabled = true
 
@@ -145,4 +148,7 @@ enabled = false
 enabled = false
 
 [plots.costs]
+enabled = false
+
+[plots.classification]
 enabled = false
